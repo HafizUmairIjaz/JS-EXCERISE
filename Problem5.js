@@ -1,10 +1,16 @@
+const https = require("https");
 
-// 5A - Callback Serial
+const urls = [
+    "https://jsonplaceholder.typicode.com/posts/1",
+    "https://jsonplaceholder.typicode.com/posts/2",
+    "https://jsonplaceholder.typicode.com/posts/3"
+];
 
-const val = require("https");
-function processUrl(urls,result, i, callback) {
+// PROBLEM 5A Callback (SERIAl)
 
-    const request = val.request(
+function processUrlCallback(urls, result, i, callback) {
+
+    const request = https.request(
         urls[i],
         function(response) {
 
@@ -15,221 +21,269 @@ function processUrl(urls,result, i, callback) {
             });
 
             response.on("end", function() {
-                result[i]= store;
+                result[i] = store;
                 callback();
-
             });
-            
-
         }
-    ).on("error" , function(error) { 
-        console.log("error" , error.message);
+    );
+
+    request.on("error", function(error) {
+        console.log("Callback error:", error.message);
+
         result[i] = "request failed";
+
         callback();
-    })
+    });
+
     request.end();
 }
 
-function fetchUrls(urls,finalcallback) {
+
+function fetchUrlsCallback(urls, finalCallback) {
 
     const result = [];
-    function next(i){
-        if(i >= urls.length){ 
-            finalcallback(result);
-            return; 
-        }
-        processUrl ( urls , result , i , function() { 
-            next(i + 1);
-        } )
-    }
-    next(0);
 
-}
-const urls =   [ 
-     "https://jsonplaceholder.typicode.com/posts/1",
-    "https://jsonplaceholder.typicode.com/posts/2",
-    "https://jsonplaceholder.typicode.com/posts/3"
-];
+    function next(i) {
 
-fetchUrls ( urls , function ( result ) { 
-    console.log ( " finaal result " , result );
-});
-
-// 5B - Promise Serial
-
-const val = require("https");
-function processUrl(urls , result , i ){ 
-    return new Promise (function  (resolve,reject ) { 
-        const request = val.request( 
-            urls[i], 
-            function(response) { 
-                let store = "";
-                response.on("data", function(chunks) { 
-                    store += chunks 
-                    
-                });
-                response.on("end" , function ( ){ 
-                    result[i] = store; 
-                    resolve();
-
-                });
-               
-
-            }
-        );
-        request.on("error" , function(error) { 
-            reject( error );
-        })
-        request.end();
-
-    }); 
-}
-function fetchUrls(urls , finalcallback  ) { 
-    const result= [];
-    function next(i){ 
-        if(i >= urls.length){ 
-            finalcallback (result);
+        if (i >= urls.length) {
+            finalCallback(result);
             return;
         }
-        processUrl( urls , result , i)
-        .then ( function () { 
-            next( i + 1 );
-        })
-        .catch ( function (error) { 
-            result[i] = "request error";
-            next(i+1);
-        }) 
+
+        processUrlCallback(urls, result, i, function() {
+            next(i + 1);
+        });
     }
+
     next(0);
 }
-const urls =   [ 
-     "https://jsonplaceholder.typicode.com/posts/1",
-    "https://jsonplaceholder.typicode.com/posts/2",
-    "https://jsonplaceholder.typicode.com/posts/3"
-];
 
-fetchUrls ( urls , function ( result ) { 
-    console.log ( " finaal result " , result );
-});
+// PROBLEM 5B - promise (Serial)
+function processUrlPromise(urls, result, i) {
 
-// 5C - Promise Parallel
-const val = require("https");
-function processUrl(urls , result , i ){ 
-    return new Promise (function  (resolve,reject ) { 
-        const request = val.request( 
-            urls[i], 
-            function(response) { 
+    return new Promise(function(resolve, reject) {
+
+        const request = https.request(
+            urls[i],
+            function(response) {
+
                 let store = "";
-                response.on("data", function(chunks) { 
-                    store += chunks 
-                    
+
+                response.on("data", function(chunks) {
+                    store += chunks;
                 });
-                response.on("end" , function ( ){ 
-                    result[i] = store; 
+
+                response.on("end", function() {
+                    result[i] = store;
                     resolve();
-
                 });
-               
-
             }
         );
-        request.on("error" , function(error) { 
-            reject( error );
-        })
-        request.end();
 
-    }); 
-}
-function fetchUrls (urls , finalcallback ) { 
-    const result = [];
-    const promis = []; 
-    for(let i = 0; i < urls.length; i++) { 
-        promis.push(processUrl(urls , result , i ) );
-    }
-    Promise.all(promis)
-    .then( function ( ){ 
-        finalcallback ( result )
-    })
-    .catch(function(error) { 
-        console.log( "error" , error.message)
+        request.on("error", function(error) {
+            reject(error);
+        });
+
+        request.end();
     });
 }
 
-const urls = [
-    "https://jsonplaceholder.typicode.com/posts/1",
-    "https://jsonplaceholder.typicode.com/posts/2",
-    "https://jsonplaceholder.typicode.com/posts/3"
-];
+
+function fetchUrlsPromiseSerial(urls, finalCallback) {
+
+    const result = [];
+
+    function next(i) {
+
+        if (i >= urls.length) {
+            finalCallback(result);
+            return;
+        }
+
+        processUrlPromise(urls, result, i)
+            .then(function() {
+                next(i + 1);
+            })
+            .catch(function(error) {
+
+                console.log("Promise Serial error:", error.message);
+
+                result[i] = "request failed";
+
+                next(i + 1);
+            });
+    }
+
+    next(0);
+}
+
+// PROBLEM 5C - promise (parallel)
+
+function processUrlParallel(urls, result, i) {
+
+    return new Promise(function(resolve, reject) {
+
+        const request = https.request(
+            urls[i],
+            function(response) {
+
+                let store = "";
+
+                response.on("data", function(chunks) {
+                    store += chunks;
+                });
+
+                response.on("end", function() {
+                    result[i] = store;
+                    resolve();
+                });
+            }
+        );
+
+        request.on("error", function(error) {
+            reject(error);
+        });
+
+        request.end();
+    });
+}
+
+function fetchUrlsParallel(urls, finalCallback) {
+
+    const result = [];
+    const promises = [];
+
+    for (let i = 0; i < urls.length; i++) {
+
+        promises.push(
+            processUrlParallel(urls, result, i)
+                .catch(function(error) {
+
+                    console.log("Parallel error:", error.message);
+
+                    result[i] = "request failed";
+                })
+        );
+    }
+
+    Promise.all(promises)
+        .then(function() {
+            finalCallback(result);
+        });
+}
+
+// PROBLEM 5D - ASYNC, Await
+
+function processUrlAsync(urls, result, i) {
+
+    return new Promise(function(resolve, reject) {
+
+        const request = https.request(
+            urls[i],
+            function(response) {
+
+                let store = "";
+
+                response.on("data", function(chunks) {
+                    store += chunks;
+                });
+
+                response.on("end", function() {
+                    result[i] = store;
+                    resolve();
+                });
+            }
+        );
+
+        request.on("error", function(error) {
+            reject(error);
+        });
+
+        request.end();
+    });
+}
 
 
-console.time("Parallel");
+async function fetchUrlsAsync(urls) {
 
-fetchUrls(urls, function(result) {
+    const result = [];
+    const promises = [];
+
+    for (let i = 0; i < urls.length; i++) {
+
+        promises.push(
+            processUrlAsync(urls, result, i)
+                .catch(function(error) {
+
+                    console.log("Async/Await error:", error.message);
+
+                    result[i] = "request failed";
+                })
+        );
+    }
+
+    await Promise.all(promises);
+
+    return result;
+}
+
+// Test
+// 5A - Callback Serial
+
+console.log("\n 5A CALLBACK serial ");
+
+console.time("Callback Serial");
+
+fetchUrlsCallback(urls, function(result) {
 
     console.log("Final Result:", result);
 
-    console.timeEnd("Parallel");
+    console.timeEnd("Callback Serial");
+
+
+    // 5B - Promise Serial
+    console.log("\n 5B - Promise serial");
+
+    console.time("Promise Serial");
+
+    fetchUrlsPromiseSerial(urls, function(result) {
+
+        console.log("Final Result:", result);
+
+        console.timeEnd("Promise Serial");
+
+
+        // 5C - Promise Parallel
+        console.log("\n5C - Promise parallel ");
+
+        console.time("Promise Parallel");
+
+        fetchUrlsParallel(urls, function(result) {
+
+            console.log("Final Result:", result);
+
+            console.timeEnd("Promise Parallel");
+
+
+            // 5D - Async/Await
+            console.log("\n 5D - Async,Await ");
+
+            console.time("Async/Await");
+
+            fetchUrlsAsync(urls)
+                .then(function(result) {
+
+                    console.log("Final Result:", result);
+
+                    console.timeEnd("Async/Await");
+                })
+                .catch(function(error) {
+
+                    console.log("Async/Await error:", error.message);
+                });
+
+        });
+
+    });
 
 });
-
-// 5D - Async Await
-
-const val = require("https");
-function processUrl(urls , result , i ){ 
-    return new Promise (function  (resolve,reject ) { 
-        const request = val.request( 
-            urls[i], 
-            function(response) { 
-                let store = "";
-                response.on("data", function(chunks) { 
-                    store += chunks 
-                    
-                });
-                response.on("end" , function ( ){ 
-                    result[i] = store; 
-                    resolve();
-
-                });
-               
-
-            }
-        );
-        request.on("error" , function(error) { 
-            reject( error );
-        })
-        request.end();
-
-    }); 
-}
- async function fetchUrls (urls) { 
-    const result = [];
-    const promis = []; 
-    for(let i = 0; i < urls.length; i++) { 
-        promis.push(processUrl(urls , result , i ) );
-    }
-    await Promise.all(promis)
-    return result;
-        
-    }
-   
-    
-
-
-const urls = [
-    "https://jsonplaceholder.typicode.com/posts/1",
-    "https://jsonplaceholder.typicode.com/posts/2",
-    "https://jsonplaceholder.typicode.com/posts/3"
-];
-
-
- async function main ( ) { 
-        try { 
-        const result = await fetchUrls(urls)
-        console.log("final result " , result)  
-        } catch (error) { 
-            console.log( "eror" , error.message);
-        }
-
-
-    }
-    main();
