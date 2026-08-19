@@ -1,7 +1,7 @@
-function sum( ...numbers) {
+function sum( ...numberss) {
    let total = 0;
-   for (let i = 0; i < numbers.length; i++) {
-       total += numbers[i];
+   for (let i = 0; i < numberss.length; i++) {
+       total += numberss[i];
    }
    return total;
 }
