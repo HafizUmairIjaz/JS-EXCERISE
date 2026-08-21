@@ -2,10 +2,10 @@
 
 const val = require("https"); 
 const cache = new Map(); 
-
+// Fetch data and store it in cache
 function memoizedFetch(URL) {  
     return new Promise(function(resolve, reject) { 
-
+ // Return cached data if available
         if (cache.has(URL)) { 
             resolve(cache.get(URL));  
             return; 
@@ -20,6 +20,7 @@ function memoizedFetch(URL) {
                 result += chunks; 
             }); 
 
+            // Save response in cache
             response.on("end", function() { 
                 cache.set(URL, result); 
                 resolve(result); 

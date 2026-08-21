@@ -4,7 +4,7 @@ const temperature = new EventEmitter();
 const pressure = new EventEmitter();
 const humidity = new EventEmitter();
 
-
+// Combine sensor data and send dashboard updates
 function observable(temperature, pressure, humidity, callback) {
 
     let latestTemperature;

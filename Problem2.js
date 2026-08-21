@@ -2,7 +2,7 @@
 
 
 const val = require("https");
-
+// Populate array with API responses
 Array.prototype.populate = function () {
 
     const array = this;
@@ -21,7 +21,7 @@ Array.prototype.populate = function () {
             resolve(array);
             return;
         }
-
+        // Process all URLs    
         for (let i = 0; i < array.length; i++) {
 
             try {
@@ -47,7 +47,7 @@ Array.prototype.populate = function () {
                         }
                     });
                 });
-
+                 // Store response in array
                 request.on("error", function (error) {
                     reject(error);
                 });
