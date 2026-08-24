@@ -22,9 +22,14 @@ Array.prototype.populate = function () {
         for (let i = 0; i < array.length; i++) {
 
             try {
-                new URL(array[i]);
+                let url = array[i];
 
-                const request = val.request(array[i], function (response) {
+                if(!url.startsWith("http://") && !url.startsWith("https://")){
+                     url = "https://" + url;
+                }
+                new URL(url);
+
+                const request = val.request(url, function (response) {
 
                     let result = "";
 
@@ -46,13 +51,25 @@ Array.prototype.populate = function () {
                 });
 
                 request.on("error", function (error) {
-                    reject(error);
+                    array[i] = error;
+                    completed++;
+                    console.log("Error for", i);
+                    if(completed === array.length){
+                        resolve(array);
+                    }
+                    //reject(error);
                 });
 
                 request.end();
 
             } catch (error) {
-                reject(error);
+                //reject(error);
+                array[i] = error 
+                completed++;
+                if(completed===array.length){ 
+                    resolve(array);
+
+                }
             }
         }
     });
@@ -60,7 +77,7 @@ Array.prototype.populate = function () {
 
 
 const array = [
-    "https://google.com",
+    "google.com",
     "https://facebook.com"
 ];
 
