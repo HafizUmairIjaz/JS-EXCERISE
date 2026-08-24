@@ -1,36 +1,43 @@
-const val = require("https"); 
-const cache = new Map(); 
+const val = require("https");
 
-function memoizedFetch(URL) {  
-    return new Promise(function(resolve, reject) { 
+function createMemoizedFetch() {
+    const cache = new Map();
 
-        if (cache.has(URL)) { 
-            resolve(cache.get(URL));  
-            return; 
-        } 
-        console.log("API REQUEST");
+    return function memoizedFetch(URL) {
+        return new Promise(function(resolve, reject) {
 
-        const req = val.request(URL, function(response) {  
+            if (cache.has(URL)) {
+                resolve(cache.get(URL));
+                return;
+            }
 
-            let result = ""; 
+            console.log("API REQUEST");
 
-            response.on("data", function(chunks) { 
-                result += chunks; 
-            }); 
+            const req = val.request(URL, function(response) {
 
-            response.on("end", function() { 
-                cache.set(URL, result); 
-                resolve(result); 
-            }); 
-        }); 
+                let result = "";
 
-        req.on("error", function(error) { 
-            reject(error); 
-            
-        }); 
-        req.end(); 
-    }); 
+                response.on("data", function(chunks) {
+                    result += chunks;
+                });
+
+                response.on("end", function() {
+                    cache.set(URL, result);
+                    resolve(result);
+                });
+            });
+
+            req.on("error", function(error) {
+                reject(error);
+            });
+
+            req.end();
+        });
+    };
 }
+
+const memoizedFetch = createMemoizedFetch();
+
 memoizedFetch("https://jsonplaceholder.typicode.com/posts/1")
     .then(function(result) {
         console.log("First Call:", result);
@@ -43,3 +50,4 @@ memoizedFetch("https://jsonplaceholder.typicode.com/posts/1")
     .catch(function(error) {
         console.log("Error:", error);
     });
+    

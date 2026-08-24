@@ -21,11 +21,11 @@ function observable(temperature, pressure, humidity, callback) {
     let pressureTimer;
     let humidityTimer;
 
-    function emitData() {
+    function emitData(force = false) {
 
         const now = Date.now();
 
-        if (now - lastEmitTime < 100) {
+        if (!force && now - lastEmitTime < 100) {
             return;
         }
         if (!hasTemperature || !hasPressure || !hasHumidity) {
@@ -49,7 +49,7 @@ function observable(temperature, pressure, humidity, callback) {
 
         temperatureTimer = setTimeout(function() {
             latestTemperature = "N/A";
-            emitData();
+            emitData(true);
         }, 1000);
 
         emitData();
@@ -64,7 +64,7 @@ function observable(temperature, pressure, humidity, callback) {
 
         pressureTimer = setTimeout(function() {
             latestPressure = "N/A";
-            emitData();
+            emitData(true);
         }, 1000);
 
         emitData();
@@ -79,7 +79,7 @@ function observable(temperature, pressure, humidity, callback) {
 
         humidityTimer = setTimeout(function() {
             latestHumidity = "N/A";
-            emitData();
+            emitData(true);
         }, 1000);
 
         emitData();
